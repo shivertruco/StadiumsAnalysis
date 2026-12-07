@@ -1,0 +1,84 @@
+---
+title: "Stadiums and the Real Estate Market"
+author: "Arturo Albarrán Rodríguez ID:57251501"
+date: "2026-05-20"
+output: word_document
+knit: (function(inputFile, encoding) {
+  rmarkdown::render(inputFile, encoding = encoding, output_file = "ArturoAlbarranRodriguez_57251501Stadiums.docx") })
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Introduction
+
+XD
+
+```{r cars}
+summary(cars)
+```
+
+## Urban Stadiums and Withdrawn Stadiums
+
+The 14 stadiums to be analyzed for this research are 7 NFL stadiums and 7 MLB stadiums.
+
+
+```{r pressure, echo=FALSE}
+library(knitr)
+library(kableExtra)
+
+# 1. Data frame of stadiums
+stadium_data <- data.frame(
+  League = c(rep("MLB", 7), rep("NFL", 7)),
+  Stadium_Name = c(
+    "Nationals Park", "Citi Field", "Yankee Stadium", "Target Field", 
+    "loanDepot park", "Truist Park", "Globe Life Field",
+    "Lucas Oil Stadium", "AT&T Stadium", "MetLife Stadium", 
+    "Levi's Stadium", "U.S. Bank Stadium", "Mercedes-Benz Stadium", "Allegiant Stadium"
+  ),
+  Team = c(
+    "Washington Nationals", "New York Mets", "New York Yankees", "Minnesota Twins",
+    "Miami Marlins", "Atlanta Braves", "Texas Rangers",
+    "Indianapolis Colts", "Dallas Cowboys", "NY Giants / NY Jets",
+    "San Francisco 49ers", "Minnesota Vikings", "Atlanta Falcons", "Las Vegas Raiders"
+  ),
+  City = c(
+    "Washington, D.C.", "Queens, NY", "Bronx, NY", "Minneapolis, MN",
+    "Miami, FL", "Cumberland, GA", "Arlington, TX",
+    "Indianapolis, IN", "Arlington, TX", "East Rutherford, NJ",
+    "Santa Clara, CA", "Minneapolis, MN", "Atlanta, GA", "Las Vegas, NV"
+  ),
+  ZIP_Code = c(
+    "20003", "11368", "10451", "55403", 
+    "33125", "30339", "76011",
+    "46225", "76011", "07073", 
+    "95054", "55415", "30313", "89118"
+  ),
+  Year_Opened = c(
+    2008, 2009, 2009, 2010, 2012, 2017, 2020,
+    2008, 2009, 2010, 2014, 2016, 2017, 2020
+  )
+)
+
+# 2. Render kable table
+stadium_data %>%
+  kable(
+    caption = "U.S. Professional Sports Stadiums Opened Since 2008 (Target Treatment ZIP Codes)",
+    col.names = c("League", "Stadium Name", "Home Team(s)", "City", "ZIP Code", "Year Opened"),
+    align = "llclcc"
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+    full_width = FALSE,
+    position = "center"
+  ) %>%
+  row_spec(0, bold = TRUE, background = "#2C3E50", color = "white") # Sleek corporate header
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+# References
+
+https://researchrepository.wvu.edu/cgi/viewcontent.cgi?article=1136&context=econ_working-papers#:~:text=The%20results%20in%20all%20three,only%20the%20positive%20amenity%20effects.
+
