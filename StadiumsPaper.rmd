@@ -1,0 +1,349 @@
+---
+title: "Stadiums and the Real Estate Market"
+author: "Arturo Albarrán Rodríguez ID:57251501"
+date: "2026-05-20"
+subtitle: "MSc in Finance program, Sports Finance"
+output: word_document
+knit: (function(inputFile, encoding) {
+  rmarkdown::render(inputFile, encoding = encoding, output_file = "ArturoAlbarranRodriguez_57251501Stadiums.docx") })
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Abstract
+
+This paper investigates whether or not the addition of a major sports stadium increases the value of residential real estate in the same ZIP code. The methodology presented uses a Staggered Two-Way Fixed Effects (TWFE) Difference-in-Differences model to evaluate the changes in residential areas in the same ZIP code as any MLB and NFL stadium built between January 2008 and April 2026, and compares them with those in nearby ZIP codes. The data used to determine residential value is the Zillow Home Value Index (ZHVI) and can be found on Zillow's official website. The results found statistically significant evidence to conclude that stadiums drive homes' value up in the same ZIP code once they are built.
+
+# Introduction and Review of Literature
+
+Churches are to religion what stadiums are to sports fans, venues where practitioners gather to chant, cheer, and focus entirely on winning (usually with a beer and some snacks). Granted, stadium culture isn’t universal; some argue watching on TV beats dropping $40 just to park near AT&T Stadium (Tickets Center, 2026). Yet, the raw, almost religious atmosphere of live events gives stadiums a magnetic appeal similar to concerts. They serve as ultimate hubs for mass social experiences, acting as flashy amenities that cities use to attract visitors and boost local pride.
+
+However, economic literature suggests living near one can be a nightmare, with many authors arguing sports venues act as massive residential "disamenities" (Humphreys & Nowak, 2015). This tension has sparked a decades-long econometric debate over whether stadiums drive real estate values. The first to test this empirically was Charles C. Tu (2005). Using hedonic analysis and a Difference-in-Differences (DiD) approach around FedEx Field (home of the Washington Commanders), Tu found that local property values jumped post-completion. This straightforward finding ignited an academic wildfire that remains deeply divided today.
+
+The pro-stadium camp views these venues as regional growth engines that boost income, tax revenue, and employment (Feng & Humphreys, 2018). Building on Tu's work, several papers confirm a positive footprint on residential real estate (Ahlfeldt & Kavetsos, 2014), even suggesting that the temporary influx of visiting teams and fans yields a positive price shock (Chikish et al., 2019). In a modern application, Amber Wyatt (2020) deployed a staggered DiD model across the pre-development, development, and post-development eras of Los Angeles's Banc of California soccer stadium, finding that home values within a tight three-mile radius definitively increased.
+
+Conversely, a robust mountain of literature shows the opposite. Studying the Seattle SuperSonics' departure, researchers concluded the team's presence had actually generated localized housing disamenities (Humphreys & Nowak, 2015). Another Seattle study found that when the Sounders FC entered Major League Soccer in 2009, home prices within a single mile of the venue actually depreciated (Joshi et al., 2020).
+
+Why the pushback? Dungwoo Hyun (2021) points to severe negative externalities. Using a DiD approach on a new baseball stadium, Hyun observed a 7% property depreciation within 2 kilometers of the site. Game days bring light pollution, crushing noise, and gridlock traffic. These headaches peak at the stadium gates and decay further away, allowing more distant property values to recover.
+
+A glaring gap in this literature is scope: almost all existing studies focus on a single stadium or market at a time to infer a universal rule. This presents an obvious opportunity. What happens if we look at the bigger picture? By leveraging a national dataset tracking residential properties across 14 different stadiums opened between 2008 and 2025, this paper applies a macro, multi-stadium lens to answer the ultimate real estate question: Are stadiums actually drivers of property value?
+
+# Data and Methodology
+The first main hurdle this paper had to clear was the data. Housing prices used in this study are readily available at Zillow's website. Zillow is a leading tech real estate marketplace operating in the United States, and it offers different datasets and indexes based to facilitate real estate market research. From now on, all the data employed refers to the Zillow Home Value Index.
+
+The Zillow Home Value Index (ZHVI) is a measure of the typical home value and market changes across a given region and housing type. It reflects the typical value for homes in the 35th to 65th percentile range. Available as smoothed and seasonally adjusted (Zillow, 2026). This dataset includes prices for most locations in the United States from the year 2000 onwards. Although there are some missing values found in some months, the historical nature of ZHVI and its conservative treatment of housing prices, focusing only on values around the median house price, are useful qualities that serve the purpose of this report.
+
+Before explaining the methodology, it is vitally important to keep in mind the following aspects:
+
+- The period chosen for this study ranges from January 2008 and April 2026, since April was the last month with complete information as the time of writing this paper.
+
+- After researching, there were 14 NFL and MLB stadiums in total elegible for this analysis. The 14 stadiums to be analyzed for this research are 7 NFL stadiums and 7 MLB stadiums. Their ZIP code, home team and opening year is described in Figure 1:
+
+```{r pressure, echo=FALSE}
+# 1. Create the data frame of stadiums
+stadium_data <- data.frame(
+  League = c(rep("MLB", 7), rep("NFL", 7)),
+  Stadium_Name = c(
+    "Nationals Park", "Citi Field", "Yankee Stadium", "Target Field", 
+    "loanDepot park", "Truist Park", "Globe Life Field",
+    "Lucas Oil Stadium", "AT&T Stadium", "MetLife Stadium", 
+    "Levi's Stadium", "U.S. Bank Stadium", "Mercedes-Benz Stadium", "Allegiant Stadium"
+  ),
+  Team = c(
+    "Washington Nationals", "New York Mets", "New York Yankees", "Minnesota Twins",
+    "Miami Marlins", "Atlanta Braves", "Texas Rangers",
+    "Indianapolis Colts", "Dallas Cowboys", "NY Giants / NY Jets",
+    "San Francisco 49ers", "Minnesota Vikings", "Atlanta Falcons", "Las Vegas Raiders"
+  ),
+  City = c(
+    "Washington, D.C.", "Queens, NY", "Bronx, NY", "Minneapolis, MN",
+    "Miami, FL", "Cumberland, GA", "Arlington, TX",
+    "Indianapolis, IN", "Arlington, TX", "East Rutherford, NJ",
+    "Santa Clara, CA", "Minneapolis, MN", "Atlanta, GA", "Las Vegas, NV"
+  ),
+  ZIP_Code = c(
+    "20003", "11368", "10451", "55403", 
+    "33125", "30339", "76011",
+    "46225", "76011", "07073", 
+    "95054", "55415", "30313", "89118"
+  ),
+  Year_Opened = c(
+    2008, 2009, 2009, 2010, 2012, 2017, 2020,
+    2008, 2009, 2010, 2014, 2016, 2017, 2020
+  )
+)
+
+# 2. Render using native knitr::kable tailored for Word/Markdown formatting
+knitr::kable(
+  stadium_data,
+  format = "markdown", # Forces clean markdown that Word natively converts to a table
+  col.names = c("League", "Stadium Name", "Home Team(s)", "City", "ZIP Code", "Year Opened"),
+  align = c("l", "l", "l", "l", "c", "c"),
+  caption = "U.S. Professional Sports Stadiums Opened Since 2008"
+)
+```
+Figure 1: Table generated in R containing the main information of MLB and NFL stadiums that opened between 2008 and 2026. *Note that the `echo = FALSE` parameter was added to avoid printing the R code that generated the table.
+
+- Data from ZHVI was downloaded by ZIP Code, although they also provide the option of downloading it by neighborhood and any further study that would like to choose have a more accurate analysis is encouraged to choose that option. Figure 2 illustrates an example of two different zip codes used in this report corresponding to the  baseball stadium of the Citi Field in Queens and the Yankee Stadium in Bronx. 
+
+```{r plot-ny-stadium-map, echo=TRUE, message=FALSE, warning=FALSE, fig.width=8, fig.height=7, echo = FALSE}
+if (!requireNamespace("sf", quietly = TRUE)) install.packages("sf")
+if (!requireNamespace("tigris", quietly = TRUE)) install.packages("tigris")
+if (!requireNamespace("ggplot2", quietly = TRUE)) install.packages("ggplot2")
+
+library(sf)
+library(tigris)
+library(ggplot2)
+
+options(tigris_class = "sf")
+
+# --- DATA DOWNLOAD & PROCESSING ---
+
+# A. New York Geography
+ny_all_counties <- tigris::counties(state = "NY", cb = TRUE, progress_bar = FALSE)
+
+# Isolate the core NYC counties for highlighting and labeling
+target_ny_counties <- c("Bronx", "Queens", "New York", "Kings", "Richmond", "Nassau")
+nyc_highlight <- ny_all_counties |> subset(NAME %in% target_ny_counties)
+
+# Clean NY labels for presentation
+nyc_highlight$LabelName <- nyc_highlight$NAME
+nyc_highlight$LabelName[nyc_highlight$LabelName == "New York"] <- "Manhattan"
+nyc_highlight$LabelName[nyc_highlight$LabelName == "Kings"]     <- "Brooklyn"
+nyc_highlight$LabelName[nyc_highlight$LabelName == "Richmond"]  <- "Staten Island"
+
+# B. NEW: New Jersey Geography (The Land Across the River)
+# Pulling Hudson (Hoboken/Jersey City) and Bergen counties
+nj_all_counties <- tigris::counties(state = "NJ", cb = TRUE, progress_bar = FALSE)
+nj_neighbor_counties <- nj_all_counties |> subset(NAME %in% c("Hudson", "Bergen"))
+
+# Create a clean label placement point for New Jersey overall
+nj_label_point <- data.frame(
+  lon = -74.07, 
+  lat = 40.72, 
+  name = "New Jersey"
+) |> 
+  sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
+
+# C. Stadium Treatment ZIP Codes (10451 for Yankees, 11368 for Mets)
+ny_zips_10 <- tigris::zctas(cb = TRUE, starts_with = "10", year = 2020, progress_bar = FALSE)
+ny_zips_11 <- tigris::zctas(cb = TRUE, starts_with = "11", year = 2020, progress_bar = FALSE)
+ny_zips <- rbind(ny_zips_10, ny_zips_11)
+
+stadium_zips_raw <- ny_zips |> subset(ZCTA5CE20 %in% c("10451", "11368"))
+stadium_zips <- sf::st_intersection(stadium_zips_raw, ny_all_counties)
+
+# D. Stadium Pinpoints
+stadium_points <- data.frame(
+  lon = c(-73.9262, -73.8458), 
+  lat = c(40.8296, 40.7571), 
+  stadium = c("Yankee Stadium", "Citi Field")
+) |> 
+  sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
+
+# --- GGPLOT2 MAP CONSTRUCTION ---
+
+ggplot() +
+  # Layer 1: NY Base Layer
+  geom_sf(data = ny_all_counties, fill = "white", color = "#E0E0E0", linewidth = 0.4) +
+  
+  # Layer 2: ADDED NEW JERSEY BACKGROUND (Hoboken/Jersey City landmass)
+  # Uses a slightly darker gray fill to visually separate states cleanly
+  geom_sf(data = nj_neighbor_counties, fill = "#EAECEE", color = "#BDC3C7", linewidth = 0.4) +
+  
+  # Layer 3: Target NYC Borough boundaries
+  geom_sf(data = nyc_highlight, fill = "#F2F4F4", color = "#7F8C8D", linewidth = 0.6) +
+  
+  # Layer 4: Treatment ZIP Codes (Blue)
+  geom_sf(data = stadium_zips, fill = "#3498DB", alpha = 0.6, color = "#2980B9", linewidth = 0.5) +
+  
+  # Layer 5: Stadium Markers (Red Diamonds)
+  geom_sf(data = stadium_points, color = "#E74C3C", size = 4.5, shape = 18) +
+  
+  # Layer 6: Dynamic NY Borough/County Labels
+  geom_sf_text(
+    data = nyc_highlight, 
+    aes(label = LabelName), 
+    color = "#34495E", 
+    fontface = "bold", 
+    size = 3.5,
+    check_overlap = TRUE
+  ) +
+  
+  # Layer 7: ADDED NEW JERSEY LABEL
+  geom_sf_text(
+    data = nj_label_point, 
+    aes(label = name), 
+    color = "#7F8C8D", 
+    fontface = "italic", 
+    size = 3.5
+  ) +
+  
+  # --- THE CROP WINDOW ---
+  coord_sf(
+    xlim = c(-74.15, -73.65), 
+    ylim = c(40.55, 40.92), 
+    expand = FALSE
+  ) +
+  
+  # Layer 8: Styling
+  theme_void() + 
+  theme(
+    plot.title = element_text(face = "bold", size = 16, color = "#2C3E50", hjust = 0.5),
+    plot.subtitle = element_text(size = 11, color = "#7F8C8D", hjust = 0.5, margin = margin(b = 15)),
+    plot.background = element_rect(fill = "white", color = NA),
+    panel.background = element_rect(fill = "white", color = NA)
+  ) +
+  labs(
+    title = "New York City Stadium Real Estate Analysis",
+    subtitle = "Treatment Zones with Surrounding NY/NJ Geography"
+  )
+```
+Figure 2: Map of New York highlighting the ZIP codes where stadiums are located. (10451 for the Yankees, Bronx, and 11368 for the Mets, Queens).
+
+- It is also useful to visualize the data across the chosen time period to see which general trends to expect across the study. 
+
+- Also note that the effect of the Texas Rangers had to be removed, since there was another stadium that opened in the exact same zip code previously, being the AT&T stadium in 2009.
+
+- In addition to the 13 unique zip codes, belonging to each stadium, 3 additional zip codes from the same city within a 10 mile radius were included to make the test more robust at the time of making econometric tests. These means that 52 ZIP codes (13 stadiums and 39 without a stadium) in total were chosen with the previous selection process in mind. Originally 56 Zip Codes were chosen (14 stadiums, 42 without a stadium), but realizing the duplication of Zip Codes in Texas the number was trimmed down.
+
+```{r, echo = FALSE}
+your_data <- read.table("/Users/shiver/Downloads/DATA.csv", header = TRUE, sep = ",")
+library(ggplot2)
+
+# 1. Convert your Date column from character to an actual Date class object
+# This tells ggplot how to space out the months/years properly on the X-axis
+your_data$Date <- as.Date(your_data$Date, format = "%d/%m/%y")
+
+# 2. Filter the dataset to start from January 1, 2005
+ts_filtered <- subset(your_data, Date >= as.Date("2005-01-01"))
+
+# 3. Plot the time series for Washington (X20003)
+ggplot(data = ts_filtered, aes(x = Date, y = X20003)) +
+  # Draw the main line trend
+  geom_line(color = "#1A5276", linewidth = 1) + 
+  
+  # Add a smooth trend line underneath to capture structural macro shifts
+  geom_smooth(method = "loess", color = "#E74C3C", linetype = "dashed", linewidth = 0.8, se = FALSE) +
+  
+  # Clean up the theme for a corporate/academic look
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 14, color = "#2C3E50"),
+    plot.subtitle = element_text(size = 10, color = "#7F8C8D"),
+    axis.title.x = element_text(face = "bold", color = "#34495E", margin = margin(t = 10)),
+    axis.title.y = element_text(face = "bold", color = "#34495E", margin = margin(r = 10)),
+    panel.grid.minor = element_blank() # Cleans up background grid noise
+  ) +
+  
+  # Format axes and titles
+  scale_y_continuous(labels = scales::comma) + # Turns 250000 into 250,000
+  labs(
+    title = "Historical Home Value Trends: ZIP Code 20003",
+    subtitle = "Washington, D.C. (Nationals Park District) | 2005 - Present",
+    x = "Timeline",
+    y = "Zillow Home Value Index ($)"
+  )
+```
+Figure 3: Graph showing the evolution of the Zillow Home Value Index across time.
+
+To estimate the causal impact of stadium construction across varying timelines, this study utilizes a Two-Way Fixed Effects (TWFE) framework. As noted by Callaway and Sant’Anna (2021), "the two-way fixed effects (TWFE) regression is the most common approach to estimate treatment effects in difference-in-differences setups with multiple time periods and variation in treatment timing" (p. 200). We can say that TWFE is used to control for everything that is not our variable of interest, which includes time and macroeconomic events. In other words, this methodology will compare ZIP codes where a stadium was built at with ZIP codes without a stadium in the same city, accounting for major events like the COVID 19 pandemic and the 2008 economic crisis. "So we find the mean differences between groups (individuals) and subtract them out. That’s basically it." (Huntington-Klein, N. 2025)
+
+With this framework in mind, the formal empirical model is specified as follows:$$ZHVI_{it} = \beta_1 \text{stadium\_active}_{it} + \alpha_i + \gamma_t + \varepsilon_{it}$$
+
+Where:
+$ZHVI_{it}$ represents the real estate asset baseline value for ZIP code $i$ in year $t$.
+
+$\text{stadium\_active}_{it}$ is the primary policy dummy variable of interest. It switches dynamically from $0$ to $1$ starting in the exact calendar year a stadium opens within treatment ZIP code $i$. For all 39 control ZIP codes, this variable remains a flat $0$ across the entire 20-year horizon.
+
+$\alpha_i$ represents ZIP Code Fixed Effects. This absorbs all time-invariant, localized characteristics unique to each neighborhood, such as structural geographic density, historical baseline wealth, proximity to coastlines, or municipal zoning laws.
+
+$\gamma_t$ represents Year Fixed Effects. This captures macro-level economic shocks common to all housing markets simultaneously across time, effectively neutralizing any macroeconomic event in the past.
+
+$\varepsilon_{it}$ is the stochastic idiosyncratic error term.
+
+The model was estimated via Ordinary Least Squares (OLS) using the high-performance fixest package in R. The parameter of interest, $\beta_1$, isolates the localized net causal effect of a stadium opening.
+
+# Results:
+Staggered DiD:
+```{r, echo = FALSE}
+library(fixest)
+
+# --- STEP 1: RESHAPE FROM WIDE TO LONG ---
+long_data <- reshape(
+  ts_filtered,
+  varying = list(2:ncol(ts_filtered)),       
+  v.names = "ZHVI",                                  
+  timevar = "ZIP_Code",                              
+  times = colnames(ts_filtered)[2:ncol(ts_filtered)], 
+  direction = "long"
+)
+
+# Clean formatting
+row.names(long_data) <- NULL
+long_data$ZIP_Code <- gsub("X", "", long_data$ZIP_Code)
+long_data <- subset(long_data, !is.na(ZHVI)) 
+
+# --- STEP 2: CREATE THE DID VARIABLES ---
+# Create the time baseline
+long_data$Year <- as.numeric(format(long_data$Date, "%Y"))
+
+# Create your reference timeline for YOUR 13 STADIUMS
+treatment_timeline <- data.frame(
+  ZIP_Code = c("20003", "11368", "10451", "55403", "33125", "30339", "76011", "46225", "07073", "95054", "55415", "30313", "89118"),
+  Open_Year = c(2008, 2009, 2009, 2010, 2012, 2017, 2020, 2008, 2010, 2014, 2016, 2017, 2020)
+)
+
+# Merge timeline into long_data
+long_data <- merge(long_data, treatment_timeline, by = "ZIP_Code", all.x = TRUE)
+
+# --- CRITICAL FIX FOR YOUR 52 ZIP CODES ---
+# If a ZIP code wasn't in the list above, it gets an NA. 
+# We tell R: If NA, it's a Control (0). Otherwise, calculate if it's Post-Stadium (1).
+long_data$stadium_active <- ifelse(is.na(long_data$Open_Year), 0, 
+                                   ifelse(long_data$Year >= long_data$Open_Year, 1, 0))
+
+# --- STEP 3: RUN STAGGERED DiD REGRESSION ---
+did_model <- feols(
+  ZHVI ~ stadium_active | ZIP_Code + Year, 
+  data = long_data
+)
+
+# Print the final table directly into your document console
+summary(did_model)
+# ```
+```
+# Conclusion, Robustness and Limitations
+The Two-Way Fixed Effects (TWFE) results show a statistically significant positive effect after a stadium opens. In general, the value of property in the same ZIP code as the stadium rises $15,948 compared to those in neighboring zip codes, as the regression coefficient suggests. The t value suggests significance below the .01 level.
+
+As was previously suggested, this work would benefit from a more robust analysis that chooses a neighborhood scale instead of a ZIP code. In order to make the most accurate result possible, measuring the intensity of a stadium's impact within a certain radius like Dungwoo Hyun (2021) implemented it first would be a more insightful approach. 
+
+Another vital point to take into consideration is the recent skepticism towards the Two-Way Fixed Effects (TWFE) methodology in recent years. While the Two-Way Fixed Effects (TWFE) estimator has historically been the standard approach for staggered treatment designs, recent econometric literature (e.g., Goodman-Bacon, 2021; Callaway & Sant'Anna, 2021) highlights that TWFE can introduce bias under heterogeneous or dynamic treatment effects. Because early-treated ZIP codes serve as controls for later-treated units, the reported $\beta_1$ coefficient ($15,948) could suffer from attenuation bias caused by negative weights. While this model serves as a robust baseline, future extensions of this research should deploy a modern clean-control estimator, such as the Callaway & Sant'Anna framework, to isolate pure cohort-specific treatment effects.
+
+# References
+
+Ahlfeldt, G.M., & Kavetsos, G. (2010). Form or Function? The Impact of New Football Stadia on Property Prices in London.
+
+Callaway, B., & Sant’Anna, P. H. (2021). Difference-in-differences with multiple time periods. Journal of Econometrics, 225(2), 200–230. https://doi.org/10.1016/j.jeconom.2020.12.001
+
+Chikish, Y., Humphreys, B.R., & Nowak, A.D. (2018). Sports Arenas, Teams and Property Values: Temporary and Permanent Shocks to Local Amenity Flows. The Journal of Regional Analysis and Policy, 49, 1-12.
+
+Goodman-Bacon, A. (2021). Difference-in-differences with variation in treatment timing. Journal of Econometrics, 225(2), 254–277. https://doi.org/10.1016/j.jeconom.2021.03.014
+
+Feng, X., & Humphreys, B.R. (2018). Assessing the Economic Impact of Sports Facilities on Residential Property Values. Journal of Sports Economics, 19, 188 - 210.
+
+Humphreys, B.R., & Nowak, A.D. (2015). Professional Sports Facilities, Teams and Property Values: Evidence from Seattle's Key Arena. Retrieved from: https://researchrepository.wvu.edu/cgi/viewcontent.cgi?article=1136&context=econ_working-papers#:~:text=The%20results%20in%20all%20three,only%20the%20positive%20amenity%20effects.
+
+Huntington-Klein, N. (2025). The Effect: An Introduction to Research Design and Causality. The Effect Book Online, 2nd edition. Chapter 16. Retrieved from: https://theeffectbook.net/ch-FixedEffects.html
+
+Hyun, D. (2021). Proud of, but too close: the negative externalities of a new sports stadium in an urban residential area. The Annals of Regional Science, 68, 615 - 633.
+
+Joshi, A., Horn, B.P., & Berrens, R.P. (2020). Major league soccer expansion and property values: do sports franchises generate amenities or disamenities? Applied Economics, 52, 4881 - 4899.
+
+Tu, C.C. (2005). How Does a New Sports Stadium Affect Housing Values? The Case of FedEx Field. Land Economics, 81, 379 - 395.
+
+Wyatt, A. (2020). DO SPORTS STADIUMS RAISE RESIDENTIAL VALUES: THE CASE OF BANC OF CALIFORNIA STADIUM. California State Polytechnic University, Pomona. Retrieved from: https://scholarworks.calstate.edu/downloads/hq37vq792
+
+Zillow. (2026). Zillow Home Value Index (ZHVI) [Data set]. Retrieved from: Zillow Research. https://www.zillow.com/research/data/
